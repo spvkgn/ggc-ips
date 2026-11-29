@@ -1,14 +1,8 @@
 {
-  "generated_at": "2026-11-27T11:52:50+00:00",
+  "generated_at": "2026-11-29T11:37:41+00:00",
   "repository": "https://github.com/spvkgn/ggc-ips",
   "description": "Google Global Cache IP ranges (AS15169) discovered via TLS 1.3 SNI scan.",
   "countries": [
-    {
-      "code": "AE",
-      "name": "United Arab Emirates",
-      "file": "by-country/ae.txt",
-      "prefixes": 22
-    },
     {
       "code": "AR",
       "name": "Argentina",
@@ -28,16 +22,16 @@
       "prefixes": 6
     },
     {
-      "code": "BG",
-      "name": "Bulgaria",
-      "file": "by-country/bg.txt",
-      "prefixes": 39
-    },
-    {
       "code": "BR",
       "name": "Brazil",
       "file": "by-country/br.txt",
       "prefixes": 171
+    },
+    {
+      "code": "BG",
+      "name": "Bulgaria",
+      "file": "by-country/bg.txt",
+      "prefixes": 39
     },
     {
       "code": "CA",
@@ -46,16 +40,10 @@
       "prefixes": 44
     },
     {
-      "code": "CH",
-      "name": "Switzerland",
-      "file": "by-country/ch.txt",
-      "prefixes": 6
-    },
-    {
       "code": "CL",
       "name": "Chile",
       "file": "by-country/cl.txt",
-      "prefixes": 15
+      "prefixes": 12
     },
     {
       "code": "CO",
@@ -70,18 +58,6 @@
       "prefixes": 12
     },
     {
-      "code": "DE",
-      "name": "Germany",
-      "file": "by-country/de.txt",
-      "prefixes": 267
-    },
-    {
-      "code": "ES",
-      "name": "Spain",
-      "file": "by-country/es.txt",
-      "prefixes": 42
-    },
-    {
       "code": "FI",
       "name": "Finland",
       "file": "by-country/fi.txt",
@@ -94,16 +70,22 @@
       "prefixes": 96
     },
     {
-      "code": "GB",
-      "name": "United Kingdom",
-      "file": "by-country/gb.txt",
-      "prefixes": 96
+      "code": "DE",
+      "name": "Germany",
+      "file": "by-country/de.txt",
+      "prefixes": 267
     },
     {
       "code": "HK",
       "name": "Hong Kong",
       "file": "by-country/hk.txt",
       "prefixes": 36
+    },
+    {
+      "code": "IN",
+      "name": "India",
+      "file": "by-country/in.txt",
+      "prefixes": 228
     },
     {
       "code": "IE",
@@ -116,12 +98,6 @@
       "name": "Israel",
       "file": "by-country/il.txt",
       "prefixes": 6
-    },
-    {
-      "code": "IN",
-      "name": "India",
-      "file": "by-country/in.txt",
-      "prefixes": 228
     },
     {
       "code": "IT",
@@ -148,12 +124,6 @@
       "prefixes": 71
     },
     {
-      "code": "NL",
-      "name": "The Netherlands",
-      "file": "by-country/nl.txt",
-      "prefixes": 102
-    },
-    {
       "code": "OM",
       "name": "Oman",
       "file": "by-country/om.txt",
@@ -178,22 +148,34 @@
       "prefixes": 9
     },
     {
-      "code": "SE",
-      "name": "Sweden",
-      "file": "by-country/se.txt",
-      "prefixes": 21
-    },
-    {
       "code": "SG",
       "name": "Singapore",
       "file": "by-country/sg.txt",
       "prefixes": 114
     },
     {
-      "code": "TH",
-      "name": "Thailand",
-      "file": "by-country/th.txt",
-      "prefixes": 3
+      "code": "ZA",
+      "name": "South Africa",
+      "file": "by-country/za.txt",
+      "prefixes": 27
+    },
+    {
+      "code": "ES",
+      "name": "Spain",
+      "file": "by-country/es.txt",
+      "prefixes": 42
+    },
+    {
+      "code": "SE",
+      "name": "Sweden",
+      "file": "by-country/se.txt",
+      "prefixes": 21
+    },
+    {
+      "code": "CH",
+      "name": "Switzerland",
+      "file": "by-country/ch.txt",
+      "prefixes": 6
     },
     {
       "code": "TW",
@@ -202,16 +184,34 @@
       "prefixes": 24
     },
     {
+      "code": "TH",
+      "name": "Thailand",
+      "file": "by-country/th.txt",
+      "prefixes": 3
+    },
+    {
+      "code": "NL",
+      "name": "The Netherlands",
+      "file": "by-country/nl.txt",
+      "prefixes": 102
+    },
+    {
+      "code": "AE",
+      "name": "United Arab Emirates",
+      "file": "by-country/ae.txt",
+      "prefixes": 22
+    },
+    {
+      "code": "GB",
+      "name": "United Kingdom",
+      "file": "by-country/gb.txt",
+      "prefixes": 96
+    },
+    {
       "code": "US",
       "name": "United States",
       "file": "by-country/us.txt",
-      "prefixes": 1684
-    },
-    {
-      "code": "ZA",
-      "name": "South Africa",
-      "file": "by-country/za.txt",
-      "prefixes": 27
+      "prefixes": 1685
     }
   ]
 }
