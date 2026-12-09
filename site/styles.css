@@ -29,6 +29,21 @@ header {
 header h1 { font-size: 18px; margin: 0; }
 header .meta { color: var(--muted); font-size: 13px; }
 
+header .all-download {
+  margin-left: auto;
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+  color: var(--fg);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  text-decoration: none;
+}
+header .all-download:hover { border-color: var(--accent); }
+@media (max-width: 720px) {
+  header .all-download { margin-left: 0; }
+}
+
 main {
   flex: 1;
   min-height: 0;
@@ -126,10 +141,9 @@ pre {
   border-radius: 8px;
   padding: 12px 16px;
   margin: 0;
-  overflow: auto;
+  overflow-x: auto;
   font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: pre;
-  max-height: 60vh;
 }
 
 .error {

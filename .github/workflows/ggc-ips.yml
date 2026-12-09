@@ -228,6 +228,38 @@ jobs:
             printf '  %s\n' "${files[@]}"
           fi
 
+      - name: Build combined ggc-all.txt
+        if: hashFiles('out/by-country/*.txt') != ''
+        run: |
+          python - <<'PY'
+          import ipaddress
+          from pathlib import Path
+
+          v4, v6 = [], []
+          for f in sorted(Path("out/by-country").glob("*.txt")):
+              for line in f.read_text().splitlines():
+                  line = line.strip()
+                  if not line:
+                      continue
+                  net = ipaddress.ip_network(line, strict=False)
+                  (v4 if net.version == 4 else v6).append(net)
+
+          merged = sorted(
+              ipaddress.collapse_addresses(v4),
+              key=lambda n: int(n.network_address),
+          ) + sorted(
+              ipaddress.collapse_addresses(v6),
+              key=lambda n: int(n.network_address),
+          )
+
+          def fmt(n):
+              return str(n.network_address) if n.prefixlen == n.max_prefixlen else str(n)
+
+          out = Path("out/ggc-all.txt")
+          out.write_text("\n".join(map(fmt, merged)) + "\n")
+          print(f"Wrote {out}: {len(merged)} prefixes")
+          PY
+
       - name: Generate index.json
         if: hashFiles('out/by-country/*.txt') != ''
         run: |
@@ -260,6 +292,12 @@ jobs:
               "description": "Google Global Cache IP ranges (AS15169) discovered via TLS 1.3 SNI scan.",
               "countries": countries,
           }
+
+          all_file = out / "ggc-all.txt"
+          if all_file.exists():
+              all_lines = [l for l in all_file.read_text().splitlines() if l.strip()]
+              index["all"] = {"file": "ggc-all.txt", "prefixes": len(all_lines)}
+
           (out / "index.json").write_text(
               json.dumps(index, ensure_ascii=False, indent=2) + "\n"
           )
@@ -284,7 +322,8 @@ jobs:
           user_email: 'github-actions[bot]@users.noreply.github.com'
 
   keepalive:
-    if: github.event_name == 'schedule'
+    needs: publish
+    if: ${{ always() && github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
     permissions:
       actions: write

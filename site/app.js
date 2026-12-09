@@ -2,10 +2,14 @@
 
 /* ---------- State ---------- */
 
+const ALL = "ALL";
+
 const state = {
   index: null,
   /** code -> country entry (O(1) lookup) */
   countriesByCode: new Map(),
+  /** { file, prefixes? } | null — combined ggc-all.txt */
+  allEntry: null,
   active: null,
   /** code -> string[] (resolved prefixes) */
   cache: new Map(),
@@ -58,6 +62,10 @@ function fmtDate(iso) {
       });
 }
 
+function getEntry(code) {
+  return code === ALL ? state.allEntry : state.countriesByCode.get(code);
+}
+
 /* ---------- Rendering ---------- */
 
 function renderMeta() {
@@ -67,16 +75,46 @@ function renderMeta() {
     `${n} ${n === 1 ? "country" : "countries"} · updated ${fmtDate(state.index.generated_at)}`;
 }
 
+function renderAllDownload() {
+  if (!state.allEntry) return;
+  const a = document.createElement("a");
+  a.className = "all-download";
+  a.href = state.allEntry.file;
+  a.setAttribute("download", "");
+  a.textContent = "Download all (ggc-all.txt)";
+  document.querySelector("header").append(a);
+}
+
 function renderCountries() {
   const frag = document.createDocumentFragment();
   state.listItems = [];
+
+  if (state.allEntry) {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.dataset.code = ALL;
+    btn.setAttribute("aria-current", "false");
+
+    const label = document.createElement("span");
+    label.textContent = "All countries";
+
+    const count = document.createElement("span");
+    count.className = "count";
+    count.textContent = state.allEntry.prefixes ?? "…";
+
+    btn.append(label, count);
+    li.append(btn);
+    frag.append(li);
+    state.listItems.push({ li, btn, haystack: "all countries ggc-all" });
+  }
 
   for (const c of state.index.countries) {
     const li = document.createElement("li");
     const btn = document.createElement("button");
     btn.type = "button";
     btn.dataset.code = c.code;
-    btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-current", "false");
 
     const label = document.createElement("span");
     label.textContent = `${c.name} (${c.code})`;
@@ -109,13 +147,13 @@ function renderCountries() {
 function applyFilter() {
   const filter = el.search.value.trim().toLowerCase();
   let visible = 0;
-  for (const { li, haystack } of state.listItems) {
-    const match = !filter || haystack.includes(filter);
+  for (const { li, btn, haystack } of state.listItems) {
+    const isActive = state.active !== null && btn.dataset.code === state.active;
+    const match = isActive || !filter || haystack.includes(filter);
     li.hidden = !match;
     if (match) visible++;
   }
   if (state.noMatchesLi) state.noMatchesLi.hidden = visible !== 0;
-  // Reset scroll so the user sees filtered results from the top.
   el.aside.scrollTop = 0;
 }
 
@@ -125,7 +163,7 @@ function setActive(code) {
   for (const { btn } of state.listItems) {
     const isActive = btn.dataset.code === code;
     btn.classList.toggle("active", isActive);
-    btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    btn.setAttribute("aria-current", isActive ? "true" : "false");
     if (isActive) activeBtn = btn;
   }
   if (activeBtn) activeBtn.scrollIntoView({ block: "nearest" });
@@ -151,7 +189,7 @@ function loadCountry(code) {
   if (state.cache.has(code)) return Promise.resolve(state.cache.get(code));
   if (state.pending.has(code)) return state.pending.get(code);
 
-  const entry = state.countriesByCode.get(code);
+  const entry = getEntry(code);
   if (!entry) return Promise.reject(new Error(`Unknown country ${code}`));
 
   const p = (async () => {
@@ -170,8 +208,19 @@ function loadCountry(code) {
 
 /* ---------- Selection ---------- */
 
+function titleFor(code, entry, count) {
+  if (code === ALL) {
+    return count == null
+      ? "All countries"
+      : `All countries · ${count} prefixes`;
+  }
+  return count == null
+    ? `${entry.name} · ${entry.code}`
+    : `${entry.name} · ${entry.code} · ${count} prefixes`;
+}
+
 async function select(code, opts = {}) {
-  const entry = state.countriesByCode.get(code);
+  const entry = getEntry(code);
   if (!entry) return;
 
   // No-op when this country is already active. Two exceptions:
@@ -186,8 +235,9 @@ async function select(code, opts = {}) {
 
   if (!opts.skipUrl) {
     const url = new URL(location.href);
-    if (url.searchParams.get("c") !== code.toLowerCase()) {
-      url.searchParams.set("c", code.toLowerCase());
+    const wanted = code.toLowerCase();
+    if (url.searchParams.get("c") !== wanted) {
+      url.searchParams.set("c", wanted);
       history.pushState({ code }, "", url);
     }
   }
@@ -196,7 +246,7 @@ async function select(code, opts = {}) {
   head.className = "country-head";
 
   const title = document.createElement("h2");
-  title.textContent = `${entry.name} · ${entry.code}`;
+  title.textContent = titleFor(code, entry, null);
 
   const actions = document.createElement("div");
   actions.className = "actions";
@@ -216,11 +266,17 @@ async function select(code, opts = {}) {
   copyBtn.type = "button";
   copyBtn.textContent = "Copy all";
   copyBtn.addEventListener("click", async () => {
+    const label = copyBtn.textContent;
+    copyBtn.disabled = true;
+    copyBtn.textContent = "Copying…";
     try {
       const prefixes = await loadCountry(code);
       await copy(prefixes.join("\n"));
     } catch (e) {
       toast(`Copy failed: ${e.message}`);
+    } finally {
+      copyBtn.disabled = false;
+      copyBtn.textContent = label;
     }
   });
 
@@ -230,19 +286,22 @@ async function select(code, opts = {}) {
   const pre = document.createElement("pre");
   pre.textContent = "Loading…";
 
+  el.content.setAttribute("aria-busy", "true");
   el.content.replaceChildren(head, pre);
 
   try {
     const prefixes = await loadCountry(code);
     if (state.active !== code) return;
     pre.textContent = prefixes.join("\n");
-    title.textContent = `${entry.name} · ${entry.code} · ${prefixes.length} prefixes`;
+    title.textContent = titleFor(code, entry, prefixes.length);
   } catch (e) {
     if (state.active !== code) return;
     const err = document.createElement("div");
     err.className = "error";
     err.textContent = `Failed to load ${entry.file}: ${e.message}`;
     pre.replaceWith(err);
+  } finally {
+    el.content.removeAttribute("aria-busy");
   }
 }
 
@@ -262,15 +321,25 @@ el.search.addEventListener("input", () => {
   });
 });
 
+function syncFromUrl() {
+  const code = (new URLSearchParams(location.search).get("c") || "").toUpperCase();
+  if (code && getEntry(code)) {
+    select(code, { skipUrl: true });
+    return;
+  }
+  if (code) {
+    // Invalid ?c= — drop it so a reload doesn't reproduce the broken state.
+    const url = new URL(location.href);
+    url.searchParams.delete("c");
+    history.replaceState(null, "", url);
+  }
+  setActive(null);
+  showPlaceholder("Select a country to view its prefixes.");
+}
+
 window.addEventListener("popstate", () => {
   if (!state.index) return;
-  const code = (new URLSearchParams(location.search).get("c") || "").toUpperCase();
-  if (code && state.countriesByCode.has(code)) {
-    select(code, { skipUrl: true });
-  } else {
-    setActive(null);
-    showPlaceholder("Select a country to view its prefixes.");
-  }
+  syncFromUrl();
 });
 
 /* ---------- Init ---------- */
@@ -287,15 +356,20 @@ async function init() {
   }
 
   state.countriesByCode = new Map(state.index.countries.map(c => [c.code, c]));
+  state.allEntry = state.index.all || null;
 
-  renderMeta();
-  renderCountries();
-  applyFilter();
-
-  const code = (new URLSearchParams(location.search).get("c") || "").toUpperCase();
-  if (code && state.countriesByCode.has(code)) {
-    select(code, { skipUrl: true });
+  try {
+    renderMeta();
+    renderAllDownload();
+    renderCountries();
+    applyFilter();
+  } catch (e) {
+    el.meta.textContent = "Failed to load index.json";
+    showError(`Invalid index.json: ${e.message}`);
+    return;
   }
+
+  syncFromUrl();
 }
 
 init();
