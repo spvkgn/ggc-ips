@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T14:04:24+00:00",
+  "generated_at": "2026-12-09T16:05:19+00:00",
   "repository": "https://github.com/spvkgn/ggc-ips",
   "description": "Google Global Cache IP ranges (AS15169) discovered via TLS 1.3 SNI scan.",
   "countries": [
@@ -25,7 +25,7 @@
       "code": "BR",
       "name": "Brazil",
       "file": "by-country/br.txt",
-      "prefixes": 168
+      "prefixes": 165
     },
     {
       "code": "BG",
@@ -73,7 +73,7 @@
       "code": "DE",
       "name": "Germany",
       "file": "by-country/de.txt",
-      "prefixes": 267
+      "prefixes": 258
     },
     {
       "code": "HK",
@@ -109,7 +109,7 @@
       "code": "JP",
       "name": "Japan",
       "file": "by-country/jp.txt",
-      "prefixes": 162
+      "prefixes": 165
     },
     {
       "code": "KE",
@@ -151,7 +151,7 @@
       "code": "SG",
       "name": "Singapore",
       "file": "by-country/sg.txt",
-      "prefixes": 135
+      "prefixes": 132
     },
     {
       "code": "ZA",
@@ -199,7 +199,7 @@
       "code": "AE",
       "name": "United Arab Emirates",
       "file": "by-country/ae.txt",
-      "prefixes": 27
+      "prefixes": 26
     },
     {
       "code": "GB",
@@ -211,7 +211,11 @@
       "code": "US",
       "name": "United States",
       "file": "by-country/us.txt",
-      "prefixes": 1719
+      "prefixes": 1820
     }
-  ]
+  ],
+  "all": {
+    "file": "ggc-all.txt",
+    "prefixes": 3597
+  }
 }
