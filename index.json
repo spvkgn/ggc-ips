@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T14:05:21+00:00",
+  "generated_at": "2026-12-17T09:25:09+00:00",
   "repository": "https://github.com/spvkgn/ggc-ips",
   "description": "Google Global Cache IP ranges (AS15169) discovered via TLS 1.3 SNI scan.",
   "countries": [
@@ -109,7 +109,7 @@
       "code": "JP",
       "name": "Japan",
       "file": "by-country/jp.txt",
-      "prefixes": 135
+      "prefixes": 132
     },
     {
       "code": "KE",
@@ -211,11 +211,11 @@
       "code": "US",
       "name": "United States",
       "file": "by-country/us.txt",
-      "prefixes": 1819
+      "prefixes": 1801
     }
   ],
   "all": {
     "file": "ggc-all.txt",
-    "prefixes": 3514
+    "prefixes": 3493
   }
 }
